@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  api:
+    build: 
+      context: .
+      dockerfile: docker/Dockerfile.api
+    container_name: pi_api
+    restart: always 
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@db:5432/pi
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    depends_on:
+      - db 
+      - redis 
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.worker
+    container_name: pi_worker
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@db:5432/pi
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    depends_on:
+      - db
+      - redis
+  
+  redis: 
+    image: redis:7.2
+    container_name: pi_redis
+    restart: always 
+    ports:
+      - "6379:6379"
+  
+  db:
+    image: postgres:15
+    container_name: pi_db
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=pi
+    ports:
+      - "5432:5432"
+    volumes:
+      - pi_db_data:/var/lib/postgresql/data
+
+volumes:
+  pi_db_data:
