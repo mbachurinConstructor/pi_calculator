@@ -70,7 +70,7 @@ Ran using docker.
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/mbachurinConstructor/pi_calculator.git
    cd task1/app
    ```
 
